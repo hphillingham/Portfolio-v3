@@ -1,0 +1,84 @@
+name: Release reminder
+
+# Each night: if development has held unreleased commits for over 5 days, open or refresh the release
+# PR, and ping the owner on it every 5 days. A manual run opens or refreshes the PR at once.
+# Copied from the release reminder of the plimsoll repo, which uses the Gitea API in place of gh.
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  # Manual runs from the Actions tab
+  workflow_dispatch:
+
+env:
+  OWNER: Harrison # the Gitea user to assign and to ping
+
+jobs:
+  remind:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      # The runner image has no jq
+      - name: Install jq
+        run: |
+          apt-get update -qq -o Acquire::Retries=3
+          apt-get install -y --no-install-recommends -o Acquire::Retries=3 jq
+
+      # Not the job token: Gitea starts no workflow for an event of the job token, so the CI check of
+      # the release PR never ran. RENOVATE_TOKEN is the Renovate account token that renovate.yaml also uses.
+      - name: Open or refresh the release PR
+        env:
+          TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          API: ${{ gitea.server_url }}/api/v1/repos/${{ gitea.repository }}
+          EVENT: ${{ gitea.event_name }}
+        run: |
+          api() { curl -4fsS -H "Authorization: token $TOKEN" -H "Content-Type: application/json" "$@"; }
+
+          range=origin/production..origin/development
+          # --no-merges, so the merge of production back into development does not count
+          commits=$(git rev-list --count --no-merges "$range")
+          [ "$commits" -gt 0 ] || { echo "development is level with production"; exit 0; }
+
+          now=$(date +%s)
+          oldest=$(git log --no-merges --format=%ct "$range" | sort -n | sed -n 1p)
+          days=$(( (now - oldest) / 86400 ))
+
+          pr=$(api "$API/pulls?state=open&limit=50" |
+            jq -r '[.[] | select(.base.ref == "production" and .head.ref == "development")][0].number // empty')
+          if [ -z "$pr" ] && [ "$EVENT" != workflow_dispatch ] && [ $(( now - oldest )) -le $(( 5 * 86400 )) ]; then
+            echo "development is $days days ahead, under the 5-day limit"; exit 0
+          fi
+
+          # A merged PR lands as its merge commit, so match those against the range
+          prs=$(api "$API/pulls?state=closed&sort=recentupdate&limit=50" |
+            jq -r --arg shas "$(git rev-list "$range")" \
+              '($shas | split("\n")) as $s | .[] | select(.merged and .base.ref == "development" and (.merge_commit_sha | IN($s[]))) | "- #\(.number) \(.title)"')
+          body="Development is $days days and $commits commits ahead of production.
+
+          ## Pull requests
+
+          ${prs:-None. The commits came straight to development.}
+
+          Merge with a merge commit, not squash."
+
+          if [ -z "$pr" ]; then
+            jq -n --arg body "$body" --arg owner "$OWNER" \
+              '{head: "development", base: "production", title: "chore: merge development into production", body: $body, assignees: [$owner]}' |
+              api -X POST "$API/pulls" --data @- | jq -r .html_url
+            exit 0
+          fi
+          jq -n --arg body "$body" '{body: $body}' | api -X PATCH "$API/pulls/$pr" --data @- > /dev/null
+
+          # Ping every 5 days, counted from the last reminder or from when the PR opened.
+          # The extra hour absorbs drift in the cron start time.
+          marker='<!-- release-reminder -->'
+          last=$( { api "$API/pulls/$pr" | jq -r .created_at
+                    api "$API/issues/$pr/comments" | jq -r --arg m "$marker" '.[] | select(.body | contains($m)) | .created_at'
+                  } | sort | tail -n 1)
+          if [ $(( (now - $(date -d "$last" +%s) + 3600) / 86400 )) -ge 5 ]; then
+            jq -n --arg body "$marker
+          @$OWNER development is $days days and $commits commits ahead of production. Time to release." '{body: $body}' |
+              api -X POST "$API/issues/$pr/comments" --data @- > /dev/null
+          fi
