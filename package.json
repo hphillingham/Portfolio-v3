@@ -8,14 +8,14 @@
     "build": "vite build",
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
-    "postbuild": "npx svelte-sitemap --domain https://harrison.phillingham.com --out-dir .svelte-kit/cloudflare",
+    "postbuild": "npx svelte-sitemap --domain https://harrison.phillingham.com --out-dir .svelte-kit/cloudflare/client",
     "lint": "biome ci ."
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "@sveltejs/adapter-cloudflare": "^7.2.10",
-    "@sveltejs/kit": "2.70.4",
-    "@sveltejs/vite-plugin-svelte": "^5.1.1",
+    "@sveltejs/adapter-cloudflare": "^9.1.0",
+    "@sveltejs/kit": "3.5.3",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "mdsvex": "^0.12.8",
@@ -32,5 +32,9 @@
     "octokit": "^5.0.5",
     "simple-icons": "^16.0.0"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.29.0",
+  "imports": {
+    "#lib": "./src/lib/index.js",
+    "#lib/*": "./src/lib/*"
+  }
 }

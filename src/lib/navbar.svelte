@@ -1,7 +1,7 @@
 <script>
 import { MoonOutline, SunOutline } from "flowbite-svelte-icons";
 import { onMount } from "svelte";
-import { changeTheme } from "$lib/theme_functions.js";
+import { changeTheme } from "#lib/theme_functions.js";
 
 const menuBarLinks = [
 	{ name: "About", href: "/about" },
