@@ -12,25 +12,25 @@
     "lint": "biome ci ."
   },
   "devDependencies": {
-    "@biomejs/biome": "2.3.2",
+    "@biomejs/biome": "2.6.11",
     "@sveltejs/adapter-cloudflare": "^7.2.10",
-    "@sveltejs/kit": "2.57.1",
+    "@sveltejs/kit": "2.70.4",
     "@sveltejs/vite-plugin-svelte": "^5.1.1",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "mdsvex": "^0.12.8",
-    "svelte": "5.53.5",
-    "svelte-sitemap": "^2.8.0",
+    "svelte": "5.61.0",
+    "svelte-sitemap": "^4.0.0",
     "tailwindcss": "^4.3.5",
-    "vite": "8.0.5",
+    "vite": "8.4.2",
     "wrangler": "^4.160.0"
   },
   "dependencies": {
     "cookie": "^1.1.1",
     "flowbite-svelte-icons": "^3.1.0",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^5.0.0",
     "octokit": "^5.0.5",
-    "simple-icons": "^14.15.0"
+    "simple-icons": "^16.0.0"
   },
-  "packageManager": "pnpm@12.16.1"
+  "packageManager": "pnpm@12.29.0"
 }
