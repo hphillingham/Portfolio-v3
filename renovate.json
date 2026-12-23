@@ -9,6 +9,7 @@
 	"minimumReleaseAgeBehaviour": "timestamp-required",
 	"semanticCommits": "enabled",
 	"dependencyDashboard": true,
+	"osvVulnerabilityAlerts": true,
 	"prHourlyLimit": 5,
 	"labels": ["renovate", "dependencies"],
 	"timezone": "Europe/London",
