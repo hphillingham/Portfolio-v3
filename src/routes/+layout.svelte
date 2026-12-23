@@ -1,8 +1,8 @@
 <script>
 import "../app.css";
 import { onMount } from "svelte";
-import Footer from "$lib/footer.svelte";
-import Navbar from "$lib/navbar.svelte";
+import Footer from "#lib/footer.svelte";
+import Navbar from "#lib/navbar.svelte";
 
 let { children } = $props();
 

@@ -1,6 +1,5 @@
-import { json } from "@sveltejs/kit";
 import { Octokit } from "octokit";
-import { GITHUB_API_TOKEN } from "$env/static/private";
+import { GITHUB_API_TOKEN } from "$app/env/private";
 
 export async function GET() {
 	const octokit = new Octokit({
@@ -15,7 +14,7 @@ export async function GET() {
 		},
 	});
 
-	return json({
+	return Response.json({
 		repos: response.data,
 	});
 }
