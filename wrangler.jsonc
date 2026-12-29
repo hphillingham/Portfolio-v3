@@ -1,13 +1,8 @@
 {
 	"name": "portfolio",
-	"main": ".svelte-kit/cloudflare/_worker.js",
 	"compatibility_date": "2026-11-01",
 	"compatibility_flags": ["nodejs_compat"],
 	"send_metrics": false,
-	"assets": {
-		"binding": "ASSETS",
-		"directory": ".svelte-kit/cloudflare"
-	},
 	"routes": [
 		{
 			"pattern": "harrison.phillingham.com",

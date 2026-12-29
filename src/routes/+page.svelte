@@ -1,6 +1,6 @@
 <script>
 import { onMount } from "svelte";
-import { cacheData, fetchFromCache } from "$lib/data_functions.js";
+import { cacheData, fetchFromCache } from "#lib/data_functions.js";
 
 let quickLinks = [
 	{ name: "About", href: "/about" },

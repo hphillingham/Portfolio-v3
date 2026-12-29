@@ -1,8 +1,7 @@
-import { json } from "@sveltejs/kit";
-import { EMAIL_ADDRESS } from "$env/static/private";
+import { EMAIL_ADDRESS } from "$app/env/private";
 
 export async function GET() {
-	return json({
+	return Response.json({
 		email: EMAIL_ADDRESS,
 	});
 }

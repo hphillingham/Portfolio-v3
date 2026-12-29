@@ -11,7 +11,7 @@ import {
 	StarOutline,
 } from "flowbite-svelte-icons";
 import { onMount } from "svelte";
-import { cacheData, fetchFromCache } from "$lib/data_functions.js";
+import { cacheData, fetchFromCache } from "#lib/data_functions.js";
 
 const global_retrievedProjectDataOverwrites = {
 	pycatan: {

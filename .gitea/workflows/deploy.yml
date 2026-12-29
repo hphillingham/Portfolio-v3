@@ -55,13 +55,15 @@ jobs:
 
       - uses: ./.gitea/actions/setup
 
+      # The adapter writes the Wrangler configuration of one environment at build time.
+      # "" is the top-level wrangler config, which is production.
       - run: pnpm run build
+        env:
+          CLOUDFLARE_ENV: ${{ gitea.ref_name == 'development' && 'development' || '' }}
 
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # "" is the top-level wrangler config, which is production
-          WRANGLER_ENV: ${{ gitea.ref_name == 'development' && 'development' || '' }}
           VERSION: ${{ steps.version.outputs.version }}
-        run: pnpm exec wrangler deploy --env "$WRANGLER_ENV" --message "$VERSION"
+        run: pnpm exec wrangler deploy --message "$VERSION"

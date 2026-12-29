@@ -2,7 +2,7 @@
 <script>
 import { LockOutline, MoonOutline, SunOutline } from "flowbite-svelte-icons";
 import { onMount } from "svelte";
-import { versionNumber } from "$lib/version_number.js";
+import { versionNumber } from "#lib/version_number.js";
 
 import { changeTheme, initialSetTheme } from "./theme_functions";
 
